@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal Registration (jQuery)</title>
+    
+    <!-- jQuery Library -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Core Styles --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* --- Glass Card --- */
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: height 0.3s ease;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* View Containers */
+        .view-section {
+            transition: opacity 0.3s ease;
+            width: 100%;
+        }
+        
+        .hidden { display: none; }
+
+        /* --- Input Group --- */
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            background: #f8fafc;
+            outline: none;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            color: #334155;
+        }
+
+        .input-field:focus {
+            background: #fff;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+
+        /* Icons */
+        .input-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            transition: color 0.3s;
+            pointer-events: none;
+        }
+        .input-field:focus ~ .input-icon { color: #8b5cf6; }
+
+        /* Status Icons */
+        .status-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(-50%) scale(0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .status-icon.visible { opacity: 1; transform: translateY(-50%) scale(1); }
+
+        /* --- Validation States --- */
+        .input-field.success { border-color: #10b981; background-color: #f0fdf4; }
+        .input-field.error { border-color: #ef4444; background-color: #fef2f2; animation: shake 0.4s; }
+
+        .error-msg {
+            display: none;
+            color: #ef4444;
+            font-size: 0.75rem;
+            margin-top: 0.4rem;
+            margin-left: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* --- Password Strength --- */
+        .strength-bar-container {
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+            display: none;
+        }
+        .strength-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: #e2e8f0;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        /* --- Buttons --- */
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            opacity: 0.5;
+            pointer-events: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+            margin-top: 1rem;
+        }
+        
+        .btn-submit.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+        .btn-submit.active:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Log In Specific Button */
+        .btn-login {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-card">
+        
+        <!-- VIEW 1: SIGN UP FORM -->
+        <div id="signup-view" class="view-section">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg mx-auto mb-4 transform rotate-3 hover:rotate-6 transition duration-300">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">Student Registration</h1>
+                <p class="text-sm text-gray-500 mt-1">Create your student portal account</p>
+            </div>
+
+            <form id="regForm" autocomplete="off">
+                
+                <!-- Student ID -->
+                <div class="input-group">
+                    <input type="text" id="studentId" class="input-field" placeholder="Student ID (e.g. 24-12345)">
+                    <i class="fas fa-id-card input-icon"></i>
+                    <i class="fas fa-check-circle status-icon text-green-500 icon-success"></i>
+                    <i class="fas fa-exclamation-circle status-icon text-red-500 icon-error"></i>
+                    <small class="error-msg">Valid Student ID required</small>
+                </div>
+                
+                <!-- Username -->
+                <div class="input-group">
+                    <input type="text" id="username" class="input-field" placeholder="Username">
+                    <i class="fas fa-user input-icon"></i>
+                    <i class="fas fa-check-circle status-icon text-green-500 icon-success"></i>
+                    <i class="fas fa-exclamation-circle status-icon text-red-500 icon-error"></i>
+                    <small class="error-msg">Username is required</small>
+                </div>
+
+                <!-- Email -->
+                <div class="input-group">
+                    <input type="email" id="email" class="input-field" placeholder="School Email Address">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <i class="fas fa-check-circle status-icon text-green-500 icon-success"></i>
+                    <i class="fas fa-exclamation-circle status-icon text-red-500 icon-error"></i>
+                    <small class="error-msg">Valid email required</small>
+                </div>
+
+                <!-- Password -->
+                <div class="input-group relative">
+                    <input type="password" id="password" class="input-field" placeholder="Password">
+                    <i class="fas fa-lock input-icon"></i>
+                    <button type="button" id="togglePass" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-indigo-600 transition z-10 outline-none">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <small class="error-msg">Min 6 chars, 1 number, 1 symbol</small>
+                    <div class="strength-bar-container">
+                        <div class="strength-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Confirm -->
+                <div class="input-group">
+                    <input type="password" id="confirm" class="input-field" placeholder="Confirm Password">
+                    <i class="fas fa-shield-alt input-icon"></i>
+                    <i class="fas fa-check-circle status-icon text-green-500 icon-success"></i>
+                    <i class="fas fa-exclamation-circle status-icon text-red-500 icon-error"></i>
+                    <small class="error-msg">Passwords do not match</small>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-submit">
+                    Register Student <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                
+            </form>
+
+            <p class="text-center text-xs text-gray-400 mt-6">
+                Already have an account? <a href="#" id="link-login" class="text-purple-600 hover:underline font-semibold">Log In</a>
+            </p>
+        </div>
+
+        <!-- VIEW 2: LOGIN FORM -->
+        <div id="login-view" class="view-section hidden">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 text-3xl shadow-lg mx-auto mb-4">
+                    <i class="fas fa-sign-in-alt"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">Student Login</h1>
+                <p class="text-sm text-gray-500 mt-1">Access your student dashboard</p>
+            </div>
+
+            <form id="loginForm" autocomplete="off">
+                <!-- Login Email -->
+                <div class="input-group">
+                    <input type="email" id="login-email" class="input-field" placeholder="School Email Address">
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+
+                <!-- Login Password -->
+                <div class="input-group relative">
+                    <input type="password" id="login-password" class="input-field" placeholder="Password">
+                    <i class="fas fa-lock input-icon"></i>
+                    <button type="button" id="toggleLoginPass" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-indigo-600 transition z-10 outline-none">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+
+                <!-- Global Error Message -->
+                <div id="login-error-msg" class="hidden bg-red-50 text-red-500 text-xs p-3 rounded-lg mb-4 border border-red-100 text-center font-semibold flex items-center justify-center gap-2">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <span>Invalid Email or Password</span>
+                </div>
+
+                <button type="submit" class="btn-submit btn-login active">
+                    Log In <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </form>
+
+            <p class="text-center text-xs text-gray-400 mt-6">
+                New student? <a href="#" id="link-signup" class="text-purple-600 hover:underline font-semibold">Register Here</a>
+            </p>
+        </div>
+
+        <!-- VIEW 3: DASHBOARD -->
+        <div id="dashboard-view" class="view-section hidden text-center">
+            <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6 text-white text-4xl shadow-xl animate-bounce">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Success!</h2>
+            <p class="text-gray-500 mb-8">Welcome back, <span id="user-name-display" class="text-purple-600 font-bold">Student</span>!</p>
+            
+            <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 text-left mb-8 shadow-inner">
+                <p class="text-xs text-gray-400 uppercase font-bold mb-4 tracking-wider border-b pb-2">Student Profile</p>
+                
+                <div class="flex items-center gap-3 mb-3">
+                    <i class="fas fa-id-card text-indigo-400 w-6"></i>
+                    <div>
+                        <p class="text-xs text-gray-500">Student ID</p>
+                        <p id="user-id-display" class="text-gray-800 font-bold font-mono tracking-wide">2023-0000</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-envelope text-indigo-400 w-6"></i>
+                    <div>
+                        <p class="text-xs text-gray-500">Email</p>
+                        <p id="user-email-display" class="text-gray-800 font-medium">student@school.edu</p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="logoutBtn" class="btn-submit active bg-gray-800 hover:bg-gray-900" style="background: #1f2937;">
+                Log Out
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            
+            // --- STATE ---
+            const validity = {
+                studentId: false,
+                username: false,
+                email: false,
+                password: false,
+                confirm: false
+            };
+
+            // --- UTILITY FUNCTIONS (jQuery) ---
+
+            function showError(input, message) {
+                const group = input.closest('.input-group');
+                input.removeClass('success').addClass('error');
+                group.find('.icon-success').removeClass('visible');
+                group.find('.icon-error').addClass('visible');
+                group.find('.error-msg').text(message).slideDown(200);
+                
+                validity[input.attr('id')] = false;
+                checkForm();
+            }
+
+            function showSuccess(input) {
+                const group = input.closest('.input-group');
+                input.removeClass('error').addClass('success');
+                group.find('.icon-error').removeClass('visible');
+                group.find('.icon-success').addClass('visible');
+                group.find('.error-msg').slideUp(200);
+                
+                validity[input.attr('id')] = true;
+                checkForm();
+            }
+
+            function resetField(input) {
+                const group = input.closest('.input-group');
+                input.removeClass('error success');
+                group.find('.status-icon').removeClass('visible');
+                group.find('.error-msg').slideUp(200);
+                
+                validity[input.attr('id')] = false;
+                checkForm();
+            }
+
+            function isEmail(email) {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            }
+
+            function checkForm() {
+                const allValid = Object.values(validity).every(Boolean);
+                if (allValid) {
+                    $('#submitBtn').addClass('active');
+                } else {
+                    $('#submitBtn').removeClass('active');
+                }
+            }
+
+            // --- EVENT LISTENERS (jQuery) ---
+
+            // 1. Student ID Validation
+            $('#studentId').on('keyup blur', function() {
+                const val = $(this).val().trim();
+                if (val === '') resetField($(this));
+                else if (!/^\d{6,}$/.test(val)) showError($(this), 'ID must be at least 6 digits');
+                else showSuccess($(this));
+            });
+
+            // 2. Username
+            $('#username').on('keyup blur', function() {
+                const val = $(this).val().trim();
+                if (val === '') resetField($(this));
+                else if (val.length < 3) showError($(this), 'Min 3 chars required');
+                else showSuccess($(this));
+            });
+
+            // 3. Email
+            $('#email').on('keyup blur', function() {
+                const val = $(this).val().trim();
+                if (val === '') resetField($(this));
+                else if (!isEmail(val)) showError($(this), 'Invalid email address');
+                else showSuccess($(this));
+            });
+
+            // 4. Password Logic
+            $('#password').on('keyup blur', function() {
+                const val = $(this).val();
+                const $bar = $(this).siblings('.strength-bar-container');
+                const $fill = $bar.find('.strength-bar-fill');
+
+                if (val.length > 0) $bar.show(); else $bar.hide();
+
+                let score = 0;
+                if (val.length >= 6) score++;
+                if (val.match(/[a-z]/) && val.match(/[A-Z]/)) score++;
+                if (val.match(/\d/)) score++;
+                if (val.match(/[^a-zA-Z\d]/)) score++;
+
+                let width = '0%', color = '#e2e8f0';
+                if (score === 1) { width = '25%'; color = '#ef4444'; }
+                else if (score === 2) { width = '50%'; color = '#f59e0b'; }
+                else if (score === 3) { width = '75%'; color = '#3b82f6'; }
+                else if (score === 4) { width = '100%'; color = '#10b981'; }
+                
+                $fill.css({ width: width, background: color });
+
+                if (val === '') resetField($(this));
+                else if (val.length < 6) showError($(this), 'Min 6 chars required');
+                else showSuccess($(this));
+
+                if ($('#confirm').val() !== '') $('#confirm').trigger('keyup');
+            });
+
+            // 5. Confirm Password
+            $('#confirm').on('keyup blur', function() {
+                const val = $(this).val();
+                const pass = $('#password').val();
+                
+                if (val === '') resetField($(this));
+                else if (val !== pass) showError($(this), 'Passwords mismatch');
+                else showSuccess($(this));
+            });
+
+            // Toggle Visibility
+            $('#togglePass, #toggleLoginPass').click(function() {
+                const input = $(this).siblings('input');
+                const icon = $(this).find('i');
+                const type = input.attr('type') === 'password' ? 'text' : 'password';
+                input.attr('type', type);
+                
+                if (type === 'text') icon.removeClass('fa-eye').addClass('fa-eye-slash text-purple-600');
+                else icon.removeClass('fa-eye-slash text-purple-600').addClass('fa-eye');
+            });
+
+            // --- AUTH LOGIC ---
+
+            // Sign Up
+            $('#regForm').submit(function(e) {
+                e.preventDefault();
+                if ($('#submitBtn').hasClass('active')) {
+                    const btn = $('#submitBtn');
+                    const original = btn.html();
+                    btn.html('<i class="fas fa-circle-notch fa-spin"></i> Registering...');
+                    btn.css('background', '#4f46e5');
+
+                    setTimeout(() => {
+                        btn.html('<i class="fas fa-check"></i> Success!');
+                        btn.css('background', '#10b981');
+                        
+                        const user = { 
+                            id: $('#studentId').val(),
+                            username: $('#username').val(), 
+                            email: $('#email').val(), 
+                            password: $('#password').val() 
+                        };
+                        localStorage.setItem('jqueryStudent', JSON.stringify(user));
+
+                        setTimeout(() => {
+                            alert('Registration Successful! Please Log In.');
+                            $('#link-login').click();
+                            btn.html(original).css('background', '');
+                            this.reset();
+                            $('.input-field').removeClass('valid success error');
+                            $('.status-icon').removeClass('visible');
+                            $('.strength-bar-container').hide();
+                        }, 1000);
+                    }, 1500);
+                }
+            });
+
+            // Log In
+            $('#loginForm').submit(function(e) {
+                e.preventDefault();
+                $('#login-error-msg').addClass('hidden');
+
+                const storedUserStr = localStorage.getItem('jqueryStudent');
+                if (!storedUserStr) {
+                    $('#login-error-msg').removeClass('hidden').find('span').text('No student found. Register first.');
+                    return;
+                }
+
+                const storedUser = JSON.parse(storedUserStr);
+                const inputEmail = $('#login-email').val();
+                const inputPass = $('#login-password').val();
+                const btn = $(this).find('.btn-submit');
+                const original = btn.html();
+
+                btn.html('<i class="fas fa-circle-notch fa-spin"></i> Verifying...');
+
+                setTimeout(() => {
+                    if (inputEmail === storedUser.email && inputPass === storedUser.password) {
+                        $('#user-name-display').text(storedUser.username);
+                        $('#user-email-display').text(storedUser.email);
+                        $('#user-id-display').text(storedUser.id);
+                        
+                        $('#login-view').fadeOut(200, function() {
+                            $('#dashboard-view').removeClass('hidden').hide().fadeIn(200);
+                        });
+                    } else {
+                        $('#login-error-msg').removeClass('hidden').find('span').text('Incorrect email or password');
+                        $('#loginForm').addClass('shake');
+                        setTimeout(() => $('#loginForm').removeClass('shake'), 500);
+                    }
+                    btn.html(original);
+                }, 1000);
+            });
+
+            // Navigation
+            $('#link-login').click(function(e) {
+                e.preventDefault();
+                $('#signup-view').fadeOut(200, function() {
+                    $('#login-view').removeClass('hidden').hide().fadeIn(200);
+                });
+            });
+
+            $('#link-signup').click(function(e) {
+                e.preventDefault();
+                $('#login-view').fadeOut(200, function() {
+                    $('#signup-view').removeClass('hidden').hide().fadeIn(200);
+                });
+            });
+
+            $('#logoutBtn').click(function() {
+                $('#dashboard-view').fadeOut(200, function() {
+                    $('#login-view').removeClass('hidden').hide().fadeIn(200);
+                    $('#loginForm')[0].reset();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
